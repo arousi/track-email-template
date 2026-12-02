@@ -58,12 +58,17 @@ npm install
      # Paste: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
      ```
      *(Alternatively, set `WEBHOOK_URL` without `?chat_id=` and set `npx wrangler secret put TELEGRAM_CHAT_ID`.)*
-3. **Deploy:**
+3. **Deploy & Optional Telegram Interactive Commands:**
    ```bash
    npm run deploy
+
+   # Optional: enable /recent, /unopened, /stats <tag> in your Telegram bot
+   curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
+     -H "Content-Type: application/json" \
+     -d '{"url":"https://track-email.yourdomain.com/telegram-webhook"}'
    ```
 
-## 4. Register a Sent Email & Embed Pixel
+## 5. Register Sends, Sign Links & Query Engagement
 - **Register send:**
   ```bash
   curl -X POST https://track-email.yourdomain.com/sent \
@@ -71,8 +76,15 @@ npm install
     -H "Content-Type: application/json" \
     -d '{"tag":"unique-tag","recipient":"to@example.com","subject":"Subject"}'
   ```
-- **Embed in HTML email** (avoid `display:none` / `visibility:hidden` to reduce spam-filter flags):
+- **Sign a tracked link (optional):**
+  ```bash
+  curl -X POST https://track-email.yourdomain.com/sign-link \
+    -H "Authorization: Bearer $STATS_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"tag":"unique-tag","url":"https://linkedin.com/in/yourhandle"}'
+  ```
+- **Embed pixel in HTML email** (avoid `display:none` / `visibility:hidden` to reduce spam-filter flags):
   ```html
   <img src="https://track-email.yourdomain.com/p/unique-tag.png" width="1" height="1" alt="" style="border: 0; outline: none;">
   ```
-- **Query opens:** `GET https://track-email.yourdomain.com/stats?tag=unique-tag` with `Authorization: Bearer $STATS_TOKEN`.
+- **Query stats / dashboard / CSV:** `GET /stats?tag=unique-tag`, `GET /dashboard?token=$STATS_TOKEN`, or `GET /dashboard?token=$STATS_TOKEN&format=csv`.

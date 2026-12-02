@@ -1,15 +1,17 @@
-# Cloudflare Email Open Tracker (v0.2)
+# Cloudflare Email Open & Click Tracker (v0.2.0)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/arousi/track-email-template)
 
-Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when sent emails are opened, using your own custom domain.
+Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking email opens, link clicks, and follow-ups on your own custom domain.
 
 ## Features
 - **`GET /p/<tag>.png`**: Serves a 1×1 transparent PNG (`Cache-Control: no-store`) and logs `tag`, `opened_at`, `user_agent`, and `client_type` (`human`, `gmail-proxy`, `yahoo-proxy`, `apple-prefetch`, `scanner`, or `sender-echo` within 15s of `sent_at`).
-- **`POST /sent`**: Token-protected endpoint to register `{ tag, recipient, subject, sent_at }` over HTTPS.
-- **`GET /stats?tag=<tag>`**: Token-protected JSON API returning `sent`, `open_count`, `human_open_count`, and `opens`.
-- **`GET /dashboard?token=...`**: Token-protected HTML dashboard showing sent emails, open counts, and client types.
-- **Optional Webhook Alerts (`WEBHOOK_URL`)**: Sends a notification to **Telegram**, **Discord**, or **Slack** on the first non-`sender-echo` open.
+- **`POST /sign-link` & `GET /c/<tag>?url=...&sig=...`**: HMAC-signed click-tracking redirects (prevents open-redirect abuse) with first-click webhook alerts.
+- **High-Interest Alerts:** Notifies on the **1st** non-`sender-echo` open and again at **3 opens** (e.g., internal forwarding).
+- **Unopened Follow-Up Cron (`0 9 * * *`):** Daily check for emails unopened after `FOLLOWUP_DAYS` (default `4`), sending one reminder via `WEBHOOK_URL`.
+- **Interactive Telegram Bot (`POST /telegram-webhook`):** Supports `/recent`, `/unopened`, and `/stats <tag>` from your authorized chat.
+- **`POST /sent` & `GET /stats?tag=<tag>`**: Token-protected JSON APIs for registering sends and querying opens/clicks.
+- **`GET /dashboard?token=...`**: Searchable HTML dashboard with one-click **Export CSV** (`?format=csv`).
 
 ## Domain, DNS & Email Routing Setup
 1. **Use Cloudflare as DNS Manager:** Add your domain in Cloudflare and point your registrar's nameservers to Cloudflare's assigned `*.ns.cloudflare.com` servers.
@@ -18,7 +20,7 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
 
 ## Quick Setup
 
-> **For AI Agents:** See [AGENTS.md](AGENTS.md) for the step-by-step setup and API contract.
+> **For AI Agents:** See [AGENTS.md](AGENTS.md) for the full setup, Telegram webhook registration, and API contract.
 
 1. **Install dependencies & create D1 database:**
    ```bash
@@ -30,7 +32,6 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
 
 2. **Mint tokens, set secrets & deploy:**
    ```bash
-   # Generate a random STATS_TOKEN and store it as a Worker secret:
    node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
    npx wrangler secret put STATS_TOKEN
 
@@ -43,14 +44,9 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
    npm run deploy
    ```
 
-3. **Register a sent email & embed the pixel:**
+3. **Optional — Enable Interactive Telegram Commands:**
    ```bash
-   curl -X POST https://track-email.example.com/sent \
-     -H "Authorization: Bearer YOUR_STATS_TOKEN" \
+   curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
      -H "Content-Type: application/json" \
-     -d '{"tag":"my-tag","recipient":"to@example.com","subject":"Hello"}'
-   ```
-   Embed in your HTML email signature (avoid `display:none` / `visibility:hidden` to reduce spam-filter flags):
-   ```html
-   <img src="https://track-email.example.com/p/my-tag.png" width="1" height="1" alt="" style="border: 0; outline: none;">
+     -d '{"url":"https://track-email.yourdomain.com/telegram-webhook"}'
    ```

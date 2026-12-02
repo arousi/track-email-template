@@ -3,6 +3,9 @@
   "name": "track-email",
   "main": "src/index.js",
   "compatibility_date": "2026-12-02",
+  "triggers": {
+    "crons": ["0 9 * * *"]
+  },
   "routes": [
     {
       "pattern": "track-email.example.com",
