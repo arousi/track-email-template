@@ -5,7 +5,7 @@
 Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when sent emails are opened, using your own custom domain.
 
 ## Features
-- **`GET /p/<tag>.png`**: Serves a 1×1 transparent PNG (`Cache-Control: no-store`) and logs `tag`, `opened_at`, `user_agent`, `country`, and `client_type` (`human`, `gmail-proxy`, `apple-prefetch`, `scanner`, or `sender-echo` within 15s of `sent_at`).
+- **`GET /p/<tag>.png`**: Serves a 1×1 transparent PNG (`Cache-Control: no-store`) and logs `tag`, `opened_at`, `user_agent`, and `client_type` (`human`, `gmail-proxy`, `yahoo-proxy`, `apple-prefetch`, `scanner`, or `sender-echo` within 15s of `sent_at`).
 - **`POST /sent`**: Token-protected endpoint to register `{ tag, recipient, subject, sent_at }` over HTTPS.
 - **`GET /stats?tag=<tag>`**: Token-protected JSON API returning `sent`, `open_count`, `human_open_count`, and `opens`.
 - **`GET /dashboard?token=...`**: Token-protected HTML dashboard showing sent emails, open counts, and client types.

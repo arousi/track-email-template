@@ -22,6 +22,7 @@ const ECHO_WINDOW_MS = 15_000;
 function classifyClient(ua) {
   if (!ua) return "scanner";
   if (ua.includes("GoogleImageProxy")) return "gmail-proxy";
+  if (ua.includes("YahooMailProxy")) return "yahoo-proxy";
   if (ua.includes("AppleMailPrivacyProtection") || ua.includes("Mozilla/5.0") && ua.includes("CFNetwork")) {
     return "apple-prefetch";
   }
@@ -54,7 +55,7 @@ async function sendWebhookAlert(env, payload) {
     `Email opened: ${payload.tag}`,
     payload.recipient ? `To: ${payload.recipient}` : null,
     payload.subject ? `Subject: ${payload.subject}` : null,
-    `Type: ${payload.client_type} | Country: ${payload.country}`,
+    `Type: ${payload.client_type}`,
     `Opened: ${payload.opened_at}`,
   ]
     .filter(Boolean)
@@ -76,7 +77,7 @@ async function sendWebhookAlert(env, payload) {
   });
 }
 
-async function recordOpen(env, tag, openedAt, userAgent, country) {
+async function recordOpen(env, tag, openedAt, userAgent) {
   let clientType = classifyClient(userAgent);
   const sentRow = await env.DB.prepare(
     "SELECT recipient, subject, sent_at FROM sent_emails WHERE tag = ?"
@@ -102,9 +103,9 @@ async function recordOpen(env, tag, openedAt, userAgent, country) {
   }
 
   await env.DB.prepare(
-    "INSERT INTO opens (tag, opened_at, user_agent, country, client_type) VALUES (?, ?, ?, ?, ?)"
+    "INSERT INTO opens (tag, opened_at, user_agent, client_type) VALUES (?, ?, ?, ?)"
   )
-    .bind(tag, openedAt, userAgent, country, clientType)
+    .bind(tag, openedAt, userAgent, clientType)
     .run();
 
   if (shouldAlert) {
@@ -113,7 +114,6 @@ async function recordOpen(env, tag, openedAt, userAgent, country) {
       recipient: sentRow?.recipient || null,
       subject: sentRow?.subject || null,
       client_type: clientType,
-      country,
       opened_at: openedAt,
     });
   }
@@ -177,10 +177,9 @@ export default {
       const tag = pixelMatch[1];
       const openedAt = new Date().toISOString();
       const userAgent = (request.headers.get("user-agent") || "").slice(0, 300);
-      const country = request.cf?.country || "unknown";
 
       ctx.waitUntil(
-        recordOpen(env, tag, openedAt, userAgent, country).catch((err) =>
+        recordOpen(env, tag, openedAt, userAgent).catch((err) =>
           console.error("Open tracking error:", err)
         )
       );
@@ -226,10 +225,10 @@ export default {
         : env.DB.prepare("SELECT tag, recipient, subject, sent_at FROM sent_emails ORDER BY id DESC LIMIT 50");
       const opensQuery = tag
         ? env.DB.prepare(
-            "SELECT id, tag, opened_at, user_agent, country, client_type FROM opens WHERE tag = ? ORDER BY id DESC LIMIT 100"
+            "SELECT id, tag, opened_at, user_agent, client_type FROM opens WHERE tag = ? ORDER BY id DESC LIMIT 100"
           ).bind(tag)
         : env.DB.prepare(
-            "SELECT id, tag, opened_at, user_agent, country, client_type FROM opens ORDER BY id DESC LIMIT 100"
+            "SELECT id, tag, opened_at, user_agent, client_type FROM opens ORDER BY id DESC LIMIT 100"
           );
 
       const [sentRes, opensRes] = await Promise.all([sentQuery.all(), opensQuery.all()]);

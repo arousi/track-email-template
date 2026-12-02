@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS opens (
   tag TEXT NOT NULL,
   opened_at TEXT NOT NULL,
   user_agent TEXT,
-  country TEXT,
   client_type TEXT DEFAULT 'unknown'
 );
 
