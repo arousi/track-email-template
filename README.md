@@ -13,11 +13,14 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
 
 ## Quick Setup
 
-1. **Create D1 database & apply schema:**
+> **For AI Agents:** See [AGENTS.md](AGENTS.md) for the step-by-step setup and API contract.
+
+1. **Install dependencies & create D1 database:**
    ```bash
-   npx wrangler d1 create email-tracker-db
+   npm install
+   npm run db:create
    # Copy wrangler.example.jsonc -> wrangler.jsonc and fill in your domain + database_id
-   npx wrangler d1 execute email-tracker-db --remote --file=schema.sql
+   npm run db:migrate:remote
    ```
 
 2. **Set secrets & deploy:**
@@ -27,7 +30,7 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
    # Telegram: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
    # (or omit ?chat_id=... and set `npx wrangler secret put TELEGRAM_CHAT_ID`)
    npx wrangler secret put WEBHOOK_URL
-   npx wrangler deploy
+   npm run deploy
    ```
 
 3. **Register a sent email & embed the pixel:**
