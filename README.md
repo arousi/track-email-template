@@ -23,12 +23,17 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
    npm run db:migrate:remote
    ```
 
-2. **Set secrets & deploy:**
+2. **Mint tokens, set secrets & deploy:**
    ```bash
+   # Generate a random STATS_TOKEN and store it as a Worker secret:
+   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
    npx wrangler secret put STATS_TOKEN
-   # Optional webhook (Telegram / Discord / Slack):
-   # Telegram: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
-   # (or omit ?chat_id=... and set `npx wrangler secret put TELEGRAM_CHAT_ID`)
+
+   # Optional — Free Telegram Bot Alert:
+   # 1) Message @BotFather on Telegram -> /newbot -> copy <BOT_TOKEN>
+   # 2) Send /start to your new bot, then fetch <CHAT_ID>:
+   #    curl "https://api.telegram.org/bot<BOT_TOKEN>/getUpdates"
+   # 3) Store: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
    npx wrangler secret put WEBHOOK_URL
    npm run deploy
    ```

@@ -19,16 +19,30 @@ npm install
    npm run db:migrate:remote
    ```
 
-## 3. Set Secrets & Deploy
-```bash
-# Required for POST /sent, GET /stats, and GET /dashboard
-npx wrangler secret put STATS_TOKEN
-
-# Optional: Telegram (https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>), Discord, or Slack
-npx wrangler secret put WEBHOOK_URL
-
-npm run deploy
-```
+## 3. Mint Tokens & Set Secrets
+1. **Generate `STATS_TOKEN` locally** (never commit it):
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
+   npx wrangler secret put STATS_TOKEN
+   ```
+2. **Optional — Free Telegram Alert Bot (`WEBHOOK_URL`):**
+   - Message `@BotFather` on Telegram → send `/newbot`, choose a name/username, and copy the `<BOT_TOKEN>`.
+   - Open a chat with your new bot and send `/start` (or add the bot to a group).
+   - Fetch your `<CHAT_ID>` by calling:
+     ```bash
+     curl "https://api.telegram.org/bot<BOT_TOKEN>/getUpdates"
+     ```
+     Read `result[0].message.chat.id` from the JSON response.
+   - Store the webhook URL as a Cloudflare Worker secret:
+     ```bash
+     npx wrangler secret put WEBHOOK_URL
+     # Paste: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
+     ```
+     *(Alternatively, set `WEBHOOK_URL` without `?chat_id=` and set `npx wrangler secret put TELEGRAM_CHAT_ID`.)*
+3. **Deploy:**
+   ```bash
+   npm run deploy
+   ```
 
 ## 4. Register a Sent Email & Embed Pixel
 - **Register send:**
