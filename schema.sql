@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS opens (
   tag TEXT NOT NULL,
   opened_at TEXT NOT NULL,
   user_agent TEXT,
-  country TEXT
+  country TEXT,
+  client_type TEXT DEFAULT 'unknown'
 );
 
 CREATE INDEX IF NOT EXISTS idx_opens_tag ON opens (tag);

@@ -1,11 +1,15 @@
-# Cloudflare Email Open Tracker (Template)
+# Cloudflare Email Open Tracker (v0.1.0)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/arousi/track-email-template)
 
 Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when sent emails are opened, using your own custom domain.
 
 ## Features
-- **`GET /p/<tag>.png`**: Serves a 1×1 transparent PNG (`no-store`) and logs `tag`, `opened_at`, `user_agent`, and `country` to Cloudflare D1.
-- **`GET /stats?tag=<tag>`**: Token-protected JSON endpoint returning both `sent_emails` (`sent_at`) and `opens` (`opened_at`).
-- **`GET /health`**: Simple health check.
+- **`GET /p/<tag>.png`**: Serves a 1×1 transparent PNG (`Cache-Control: no-store`) and logs `tag`, `opened_at`, `user_agent`, `country`, and `client_type` (`human`, `gmail-proxy`, `apple-prefetch`, `scanner`, or `sender-echo` within 15s of `sent_at`).
+- **`POST /sent`**: Token-protected endpoint to register `{ tag, recipient, subject, sent_at }` over HTTPS.
+- **`GET /stats?tag=<tag>`**: Token-protected JSON API returning `sent`, `open_count`, `human_open_count`, and `opens`.
+- **`GET /dashboard?token=...`**: Token-protected HTML dashboard showing sent emails, open counts, and client types.
+- **Optional Webhook Alerts (`WEBHOOK_URL`)**: Sends a notification to **Telegram**, **Discord**, or **Slack** on the first non-`sender-echo` open.
 
 ## Quick Setup
 
@@ -16,16 +20,22 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
    npx wrangler d1 execute email-tracker-db --remote --file=schema.sql
    ```
 
-2. **Set your stats secret & deploy:**
+2. **Set secrets & deploy:**
    ```bash
    npx wrangler secret put STATS_TOKEN
+   # Optional webhook (Telegram / Discord / Slack):
+   # Telegram: https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
+   # (or omit ?chat_id=... and set `npx wrangler secret put TELEGRAM_CHAT_ID`)
+   npx wrangler secret put WEBHOOK_URL
    npx wrangler deploy
    ```
 
-3. **Record a sent email & embed the pixel:**
+3. **Register a sent email & embed the pixel:**
    ```bash
-   npx wrangler d1 execute email-tracker-db --remote \
-     --command "INSERT INTO sent_emails (tag, recipient, subject, sent_at) VALUES ('my-tag', 'to@example.com', 'Subject', '2026-12-02T17:00:00Z');"
+   curl -X POST https://track-email.example.com/sent \
+     -H "Authorization: Bearer YOUR_STATS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"tag":"my-tag","recipient":"to@example.com","subject":"Hello"}'
    ```
    Embed in your HTML email signature (avoid `display:none` / `visibility:hidden` to reduce spam-filter flags):
    ```html
