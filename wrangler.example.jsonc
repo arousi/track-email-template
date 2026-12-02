@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "track-email",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-02",
+  "routes": [
+    {
+      "pattern": "track-email.example.com",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "email-tracker-db",
+      "database_id": "<YOUR_D1_DATABASE_ID>"
+    }
+  ]
+}
