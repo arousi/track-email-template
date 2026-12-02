@@ -2,7 +2,26 @@
 
 Follow these exact steps to provision D1, configure secrets, deploy the Worker, and track emails.
 
-## 1. Install Dependencies
+## 1. Domain & DNS Setup (Cloudflare as DNS Manager)
+1. **Move DNS to Cloudflare:** Add your domain in Cloudflare Dashboard, then update your domain's **nameservers** at your registrar to the two `*.ns.cloudflare.com` nameservers Cloudflare assigns.
+2. **Custom Domain for Tracker:** In `wrangler.jsonc`, set `"routes": [{ "pattern": "track-email.yourdomain.com", "custom_domain": true }]`—Cloudflare automatically creates the proxied DNS record and SSL certificate on deploy.
+3. **Optional — Cloudflare Email Routing (`me@yourdomain.com` → Gmail):**
+   - If the domain has an existing `MX` record from an old mail server, delete it first (`wrangler email routing enable` fails with `code: 2008` if non-Cloudflare MX records exist).
+   - Enable Email Routing & create your forwarding rule:
+     ```bash
+     npx wrangler email routing enable yourdomain.com
+     npx wrangler email routing addresses create you@gmail.com
+     npx wrangler email routing rules create yourdomain.com \
+       --name "Forward me@yourdomain.com" \
+       --match-type literal --match-field to --match-value "me@yourdomain.com" \
+       --action-type forward --action-value "you@gmail.com"
+     ```
+   - Verify required DNS records (`route1/2/3.mx.cloudflare.net`, SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`, DKIM) with:
+     ```bash
+     npx wrangler email routing dns get yourdomain.com
+     ```
+
+## 2. Install Dependencies
 ```bash
 npm install
 ```

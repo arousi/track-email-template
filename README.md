@@ -11,6 +11,11 @@ Lightweight, zero-dependency Cloudflare Worker + D1 template for tracking when s
 - **`GET /dashboard?token=...`**: Token-protected HTML dashboard showing sent emails, open counts, and client types.
 - **Optional Webhook Alerts (`WEBHOOK_URL`)**: Sends a notification to **Telegram**, **Discord**, or **Slack** on the first non-`sender-echo` open.
 
+## Domain, DNS & Email Routing Setup
+1. **Use Cloudflare as DNS Manager:** Add your domain in Cloudflare and point your registrar's nameservers to Cloudflare's assigned `*.ns.cloudflare.com` servers.
+2. **Custom Domain Routing:** `wrangler.jsonc` uses `"custom_domain": true` for `track-email.yourdomain.com`, so Cloudflare provisions DNS + TLS automatically on `npm run deploy`.
+3. **Optional Custom Email (`me@yourdomain.com` → Gmail):** Delete any legacy `MX` records at your zone apex first, then enable **Cloudflare Email Routing** (`npx wrangler email routing enable yourdomain.com`) and add a forwarding rule (see [AGENTS.md](AGENTS.md)).
+
 ## Quick Setup
 
 > **For AI Agents:** See [AGENTS.md](AGENTS.md) for the step-by-step setup and API contract.
