@@ -1,6 +1,6 @@
 {
   "name": "track-email-template",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Agent-ready Cloudflare Workers + D1 email open-tracking pixel, stats API, and webhook alerter",
   "private": true,
   "type": "module",

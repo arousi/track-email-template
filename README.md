@@ -1,4 +1,4 @@
-# Cloudflare Email Open Tracker (v0.1.0)
+# Cloudflare Email Open Tracker (v0.2)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/arousi/track-email-template)
 
